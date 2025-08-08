@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Bulk WP Comments Remove and Schedule Cleanup Free
+ * Plugin Name: Bulk Comments Remove and Schedule Cleanup Free
  * Plugin URI: https://github.com/denand-team/bulk-wp-comments-remove
  * Description: A simple WordPress plugin to bulk delete comments, disable comments globally or by post type, export comments to CSV, and schedule automatic cleanup with cron.
- * Version: 1.0.0
+ * Version: 1.1.0
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain: bulk-comment-remove-free
@@ -34,9 +34,6 @@ class BulkCommentRemoveFree {
     }
     
     public function init() {
-        // Load text domain for translations
-        load_plugin_textdomain('bulk-comment-remove-free', false, dirname(plugin_basename(__FILE__)) . '/languages');
-        
         // Admin hooks
         if (is_admin()) {
             add_action('admin_menu', array($this, 'add_admin_menu'));
@@ -87,7 +84,7 @@ class BulkCommentRemoveFree {
     public function add_admin_menu() {
         add_menu_page(
             __('Bulk Comment Remove', 'bulk-comment-remove-free'), // Page title
-            __('Comment Remove', 'bulk-comment-remove-free'), // Menu title
+            __('Comments Remove', 'bulk-comment-remove-free'), // Menu title
             'manage_options', // Capability
             'bulk-comment-remove', // Menu slug
             array($this, 'admin_page'), // Callback function
@@ -151,10 +148,10 @@ class BulkCommentRemoveFree {
         check_ajax_referer('bcr_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'bulk-comment-remove-free'));
+            wp_die(esc_html__('Unauthorized access', 'bulk-comment-remove-free'));
         }
-        
-        $comment_type = sanitize_text_field($_POST['comment_type']);
+
+        $comment_type = isset($_POST['comment_type']) ? sanitize_text_field(wp_unslash($_POST['comment_type'])) : '';
         $deleted_count = 0;
         
         // Get batch size from cron settings or use default
@@ -191,7 +188,7 @@ class BulkCommentRemoveFree {
                 }
                 break;
             default:
-                wp_die(__('Invalid comment type', 'bulk-comment-remove-free'));
+                wp_die(esc_html__('Invalid comment type', 'bulk-comment-remove-free'));
         }
         
         foreach ($comments as $comment) {
@@ -202,7 +199,8 @@ class BulkCommentRemoveFree {
         
         wp_send_json_success(array(
             'deleted_count' => $deleted_count,
-            'message' => sprintf(__('%d comments deleted successfully!', 'bulk-comment-remove-free'), $deleted_count)
+            /* translators: %d: number of comments deleted */
+            'message' => sprintf(esc_html__('%d comments deleted successfully!', 'bulk-comment-remove-free'), $deleted_count)
         ));
     }
     
@@ -210,10 +208,10 @@ class BulkCommentRemoveFree {
         check_ajax_referer('bcr_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'bulk-comment-remove-free'));
+            wp_die(esc_html__('Unauthorized access', 'bulk-comment-remove-free'));
         }
         
-        $comment_type = sanitize_text_field($_POST['comment_type']);
+        $comment_type = isset($_POST['comment_type']) ? sanitize_text_field(wp_unslash($_POST['comment_type'])) : '';
         
         // Get total count for the comment type
         switch ($comment_type) {
@@ -235,7 +233,7 @@ class BulkCommentRemoveFree {
                 $count = $stats->approved + $stats->moderated + $stats->spam + $stats->trash;
                 break;
             default:
-                wp_die(__('Invalid comment type', 'bulk-comment-remove-free'));
+                wp_die(esc_html__('Invalid comment type', 'bulk-comment-remove-free'));
         }
         
         $cron_settings = get_option('bcr_cron_settings', array());
@@ -253,10 +251,10 @@ class BulkCommentRemoveFree {
         check_ajax_referer('bcr_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'bulk-comment-remove-free'));
+            wp_die(esc_html__('Unauthorized access', 'bulk-comment-remove-free'));
         }
         
-        $comment_type = sanitize_text_field($_POST['comment_type']);
+        $comment_type = isset($_POST['comment_type']) ? sanitize_text_field(wp_unslash($_POST['comment_type'])) : '';
         $current_batch = isset($_POST['current_batch']) ? (int) $_POST['current_batch'] : 1;
         $total_batches = isset($_POST['total_batches']) ? (int) $_POST['total_batches'] : 1;
         
@@ -296,7 +294,7 @@ class BulkCommentRemoveFree {
                 }
                 break;
             default:
-                wp_die(__('Invalid comment type', 'bulk-comment-remove-free'));
+                wp_die(esc_html__('Invalid comment type', 'bulk-comment-remove-free'));
         }
         
         $deleted_count = 0;
@@ -317,8 +315,10 @@ class BulkCommentRemoveFree {
             'has_more' => $remaining_comments,
             'progress_percent' => $total_batches > 1 ? round(($current_batch / $total_batches) * 100) : 100,
             'message' => $total_batches > 1 ? 
-                sprintf(__('Batch %d of %d: %d comments deleted', 'bulk-comment-remove-free'), $current_batch, $total_batches, $deleted_count) :
-                sprintf(__('%d comments deleted successfully!', 'bulk-comment-remove-free'), $deleted_count)
+                /* translators: 1: current batch number, 2: total number of batches, 3: number of comments deleted */
+                sprintf(esc_html__('Batch %1$d of %2$d: %3$d comments deleted', 'bulk-comment-remove-free'), $current_batch, $total_batches, $deleted_count) :
+                /* translators: %d: number of comments deleted */
+                sprintf(esc_html__('%d comments deleted successfully!', 'bulk-comment-remove-free'), $deleted_count)
         ));
     }
     
@@ -326,10 +326,10 @@ class BulkCommentRemoveFree {
         check_ajax_referer('bcr_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'bulk-comment-remove-free'));
+            wp_die(esc_html__('Unauthorized access', 'bulk-comment-remove-free'));
         }
         
-        $comment_type = sanitize_text_field($_POST['comment_type']);
+        $comment_type = isset($_POST['comment_type']) ? sanitize_text_field(wp_unslash($_POST['comment_type'])) : '';
         $total_deleted = 0;
         $batch_count = 0;
         $max_batches = 50; // Prevent infinite loops
@@ -359,7 +359,7 @@ class BulkCommentRemoveFree {
                     $comments = get_comments(array('status' => 'all', 'number' => $batch_size));
                     break;
                 default:
-                    wp_die(__('Invalid comment type', 'bulk-comment-remove-free'));
+                    wp_die(esc_html__('Invalid comment type', 'bulk-comment-remove-free'));
             }
             
             $batch_deleted = 0;
@@ -385,48 +385,97 @@ class BulkCommentRemoveFree {
         wp_send_json_success(array(
             'deleted_count' => $total_deleted,
             'batch_count' => $batch_count,
-            'message' => sprintf(__('%d comments deleted successfully in %d batches!', 'bulk-comment-remove-free'), $total_deleted, $batch_count)
+            /* translators: 1: number of comments deleted, 2: number of batches processed */
+            'message' => sprintf(__('%1$d comments deleted successfully in %2$d batches!', 'bulk-comment-remove-free'), $total_deleted, $batch_count)
         ));
     }
-    
+
+
+
     public function ajax_export_comments() {
         check_ajax_referer('bcr_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'bulk-comment-remove-free'));
+            wp_die(esc_html__('Unauthorized access', 'bulk-comment-remove-free'));
         }
         
-        $comment_type = sanitize_text_field($_POST['comment_type']);
-        
+        $comment_type = isset($_POST['comment_type']) ? sanitize_text_field(wp_unslash($_POST['comment_type'])) : '';
+
+
+        $batch_size = 1000;
         switch ($comment_type) {
             case 'approved':
-                $comments = get_comments(array('status' => 'approve'));
+                $comments = array();
+                $offset = 0;
+                do {
+                    $status_comments = get_comments(array('status' => 'approve', 'number' => $batch_size, 'offset' => $offset));
+                    $comments = array_merge($comments, $status_comments);
+                    $offset += count($status_comments);
+                } while (count($status_comments) === $batch_size);
                 break;
             case 'pending':
-                $comments = get_comments(array('status' => 'hold'));
+                $comments = array();
+                $offset = 0;
+                do {
+                    $status_comments = get_comments(array('status' => 'hold', 'number' => $batch_size, 'offset' => $offset));
+                    $comments = array_merge($comments, $status_comments);
+                    $offset += count($status_comments);
+                } while (count($status_comments) === $batch_size);
                 break;
             case 'spam':
-                $comments = get_comments(array('status' => 'spam'));
+                $comments = array();
+                $offset = 0;
+                do {
+                    $status_comments = get_comments(array('status' => 'spam', 'number' => $batch_size, 'offset' => $offset));
+                    $comments = array_merge($comments, $status_comments);
+                    $offset += count($status_comments);
+                } while (count($status_comments) === $batch_size);
                 break;
             case 'trash':
-                $comments = get_comments(array('status' => 'trash'));
+                $comments = array();
+                $offset = 0;
+                do {
+                    $status_comments = get_comments(array('status' => 'trash', 'number' => $batch_size, 'offset' => $offset));
+                    $comments = array_merge($comments, $status_comments);
+                    $offset += count($status_comments);
+                } while (count($status_comments) === $batch_size);
                 break;
             case 'all':
-                $comments = get_comments(array('status' => 'all'));
+                $comments = array();
+                $statuses = array('approve', 'hold', 'spam', 'trash');
+                foreach ($statuses as $status) {
+                    $offset = 0;
+                    do {
+                        $status_comments = get_comments(array('status' => $status, 'number' => $batch_size, 'offset' => $offset));
+                        $comments = array_merge($comments, $status_comments);
+                        $offset += count($status_comments);
+                    } while (count($status_comments) === $batch_size);
+                }
                 break;
             default:
-                wp_die(__('Invalid comment type', 'bulk-comment-remove-free'));
+                wp_die(esc_html__('Invalid comment type', 'bulk-comment-remove-free'));
         }
-        
-        $filename = 'comments-export-' . date('Y-m-d-H-i-s') . '.csv';
+
+        $filename = 'comments-export-' . gmdate('Y-m-d-H-i-s') . '.csv';
         $upload_dir = wp_upload_dir();
         $file_path = $upload_dir['path'] . '/' . $filename;
         $file_url = $upload_dir['url'] . '/' . $filename;
-        
-        $handle = fopen($file_path, 'w');
-        
+
+        // Initialize WP_Filesystem
+        require_once(ABSPATH . 'wp-admin/includes/file.php');
+        WP_Filesystem();
+        global $wp_filesystem;
+
+        if (!$wp_filesystem) {
+            wp_send_json_error(array('message' => __('Could not initialize filesystem', 'bulk-comment-remove-free')));
+            return;
+        }
+
+        // Prepare CSV data
+        $csv_data = '';
+
         // Add CSV headers
-        fputcsv($handle, array(
+        $headers = array(
             'ID',
             'Post ID',
             'Author',
@@ -437,11 +486,13 @@ class BulkCommentRemoveFree {
             'Content',
             'Status',
             'User Agent'
-        ));
-        
+        );
+        $csv_data .= implode(',', array_map('_bcr_escape_csv', $headers)) . "\n";
+
+
         // Add comment data
         foreach ($comments as $comment) {
-            fputcsv($handle, array(
+            $row = array(
                 $comment->comment_ID,
                 $comment->comment_post_ID,
                 $comment->comment_author,
@@ -452,16 +503,25 @@ class BulkCommentRemoveFree {
                 $comment->comment_content,
                 $comment->comment_approved,
                 $comment->comment_agent
-            ));
+            );
+            $csv_data .= implode(',', array_map('_bcr_escape_csv', $row)) . "\n";
         }
-        
-        fclose($handle);
+
+
+
+
+        // Write the file using WP_Filesystem
+        if (!$wp_filesystem->put_contents($file_path, $csv_data)) {
+            wp_send_json_error(array('message' => __('Could not write export file', 'bulk-comment-remove-free')));
+            return;
+        }
         
         wp_send_json_success(array(
             'file_url' => $file_url,
             'filename' => $filename,
             'count' => count($comments),
-            'message' => sprintf(__('%d comments exported successfully!', 'bulk-comment-remove-free'), count($comments))
+            /* translators: %d: number of comments exported */
+            'message' => sprintf(esc_html__('%d comments exported successfully!', 'bulk-comment-remove-free'), count($comments))
         ));
     }
     
@@ -469,11 +529,11 @@ class BulkCommentRemoveFree {
         check_ajax_referer('bcr_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'bulk-comment-remove-free'));
+            wp_die(esc_html__('Unauthorized access', 'bulk-comment-remove-free'));
         }
         
-        $action = sanitize_text_field($_POST['disable_action']);
-        $post_type = sanitize_text_field($_POST['post_type']);
+        $action = isset($_POST['disable_action']) ? sanitize_text_field(wp_unslash($_POST['disable_action'])) : '';
+        $post_type = isset($_POST['post_type']) ? sanitize_text_field(wp_unslash($_POST['post_type'])) : '';
         
         if ($action === 'global') {
             $current_setting = get_option('bcr_comments_disabled', false);
@@ -498,9 +558,11 @@ class BulkCommentRemoveFree {
             
             if (in_array($post_type, $disabled_post_types)) {
                 $disabled_post_types = array_diff($disabled_post_types, array($post_type));
+                /* translators: %s: post type name */
                 $message = sprintf(__('Comments enabled for %s', 'bulk-comment-remove-free'), $post_type);
             } else {
                 $disabled_post_types[] = $post_type;
+                /* translators: %s: post type name */
                 $message = sprintf(__('Comments disabled for %s', 'bulk-comment-remove-free'), $post_type);
             }
             
@@ -523,23 +585,23 @@ class BulkCommentRemoveFree {
         check_ajax_referer('bcr_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'bulk-comment-remove-free'));
+            wp_die(esc_html__('Unauthorized access', 'bulk-comment-remove-free'));
         }
-        
+
         $settings = array(
             'spam_cleanup_enabled' => isset($_POST['spam_cleanup_enabled']),
-            'spam_cleanup_frequency' => sanitize_text_field($_POST['spam_cleanup_frequency']),
+            'spam_cleanup_frequency' => isset($_POST['spam_cleanup_frequency']) ? sanitize_text_field(wp_unslash($_POST['spam_cleanup_frequency'])) : 'daily',
             'trash_cleanup_enabled' => isset($_POST['trash_cleanup_enabled']),
-            'trash_cleanup_frequency' => sanitize_text_field($_POST['trash_cleanup_frequency']),
+            'trash_cleanup_frequency' => isset($_POST['trash_cleanup_frequency']) ? sanitize_text_field(wp_unslash($_POST['trash_cleanup_frequency'])) : 'weekly',
             'pending_cleanup_enabled' => isset($_POST['pending_cleanup_enabled']),
-            'pending_cleanup_frequency' => sanitize_text_field($_POST['pending_cleanup_frequency']),
-            'pending_cleanup_days' => (int) $_POST['pending_cleanup_days'],
+            'pending_cleanup_frequency' => isset($_POST['pending_cleanup_frequency']) ? sanitize_text_field(wp_unslash($_POST['pending_cleanup_frequency'])) : 'weekly',
+            'pending_cleanup_days' => isset($_POST['pending_cleanup_days']) ? absint(wp_unslash($_POST['pending_cleanup_days'])) : 30,
             'old_comments_cleanup_enabled' => isset($_POST['old_comments_cleanup_enabled']),
-            'old_comments_cleanup_frequency' => sanitize_text_field($_POST['old_comments_cleanup_frequency']),
-            'old_comments_cleanup_days' => (int) $_POST['old_comments_cleanup_days'],
-            'max_comments_per_run' => (int) $_POST['max_comments_per_run'],
+            'old_comments_cleanup_frequency' => isset($_POST['old_comments_cleanup_frequency']) ? sanitize_text_field(wp_unslash($_POST['old_comments_cleanup_frequency'])) : 'monthly',
+            'old_comments_cleanup_days' => isset($_POST['old_comments_cleanup_days']) ? absint(wp_unslash($_POST['old_comments_cleanup_days'])) : 365,
+            'max_comments_per_run' => isset($_POST['max_comments_per_run']) ? absint(wp_unslash($_POST['max_comments_per_run'])) : 1000,
             'email_notifications' => isset($_POST['email_notifications']),
-            'notification_email' => sanitize_email($_POST['notification_email'])
+            'notification_email' => isset($_POST['notification_email']) ? sanitize_email(wp_unslash($_POST['notification_email'])) : get_option('admin_email')
         );
         
         update_option('bcr_cron_settings', $settings);
@@ -553,7 +615,7 @@ class BulkCommentRemoveFree {
         $this->setup_cron_schedules();
         
         wp_send_json_success(array(
-            'message' => __('Cron settings saved successfully!', 'bulk-comment-remove-free')
+            'message' => esc_html__('Cron settings saved successfully!', 'bulk-comment-remove-free')
         ));
     }
     
@@ -561,10 +623,10 @@ class BulkCommentRemoveFree {
         check_ajax_referer('bcr_nonce', 'nonce');
         
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'bulk-comment-remove-free'));
+            wp_die(esc_html__('Unauthorized access', 'bulk-comment-remove-free'));
         }
         
-        $cron_action = sanitize_text_field($_POST['cron_action']);
+        $cron_action = isset($_POST['cron_action']) ? sanitize_text_field(wp_unslash($_POST['cron_action'])) : '';
         
         switch ($cron_action) {
             case 'bcr_cleanup_spam_comments':
@@ -580,11 +642,11 @@ class BulkCommentRemoveFree {
                 $this->cron_cleanup_old_comments();
                 break;
             default:
-                wp_send_json_error(__('Invalid cron action', 'bulk-comment-remove-free'));
+                wp_send_json_error(esc_html__('Invalid cron action', 'bulk-comment-remove-free'));
         }
         
         wp_send_json_success(array(
-            'message' => __('Cron job executed successfully!', 'bulk-comment-remove-free')
+            'message' => esc_html__('Cron job executed successfully!', 'bulk-comment-remove-free')
         ));
     }
     
@@ -672,7 +734,7 @@ class BulkCommentRemoveFree {
         $max_comments = isset($settings['max_comments_per_run']) ? $settings['max_comments_per_run'] : 1000;
         
         $date_query = array(
-            'before' => date('Y-m-d', strtotime("-{$days} days"))
+            'before' => gmdate('Y-m-d', strtotime("-{$days} days"))
         );
         
         $comments = get_comments(array(
@@ -723,17 +785,23 @@ class BulkCommentRemoveFree {
             return;
         }
         
+        /* translators: %s: site name */
         $subject = sprintf(__('[%s] Comment Cleanup Report', 'bulk-comment-remove-free'), get_bloginfo('name'));
         
-        $message = sprintf(__("Hello,\n\nThe scheduled comment cleanup has been completed:\n\n"), 'bulk-comment-remove-free');
+        $message = sprintf(__("Hello,\n\nThe scheduled comment cleanup has been completed:\n\n", 'bulk-comment-remove-free'));
+        /* translators: %s: cleanup task title */
         $message .= sprintf(__("Task: %s\n", 'bulk-comment-remove-free'), $title);
+        /* translators: %d: number of comments deleted */
         $message .= sprintf(__("Comments deleted: %d\n", 'bulk-comment-remove-free'), $count);
         
         if ($days) {
+            /* translators: %d: number of days */
             $message .= sprintf(__("Comments older than: %d days\n", 'bulk-comment-remove-free'), $days);
         }
         
+        /* translators: %s: current date and time */
         $message .= sprintf(__("Date: %s\n", 'bulk-comment-remove-free'), current_time('mysql'));
+        /* translators: %s: site URL */
         $message .= sprintf(__("Site: %s\n\n", 'bulk-comment-remove-free'), get_bloginfo('url'));
         $message .= __("Best regards,\nBulk Comment Remove Plugin", 'bulk-comment-remove-free');
         
@@ -752,6 +820,24 @@ class BulkCommentRemoveFree {
     public function get_cleanup_log() {
         return get_option('bcr_cleanup_log', array());
     }
+}
+
+/**
+ * Helper function to escape CSV fields
+ * 
+ * @param string $field The field to escape
+ * @return string The escaped field
+ */
+function _bcr_escape_csv($field) {
+    // Convert to string and handle null values
+    $field = (string) $field;
+    
+    // If field contains comma, quote, or newline, wrap in quotes and escape internal quotes
+    if (strpos($field, ',') !== false || strpos($field, '"') !== false || strpos($field, "\n") !== false || strpos($field, "\r") !== false) {
+        $field = '"' . str_replace('"', '""', $field) . '"';
+    }
+    
+    return $field;
 }
 
 // Initialize the plugin

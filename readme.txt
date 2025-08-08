@@ -1,19 +1,17 @@
-=== Bulk Comment Remove Free ===
+=== Bulk Comments Remove and Schedule Cleanup Free ===
 Contributors: denandteam
 Donate link: https://github.com/denand-team
-Tags: comments, bulk delete, spam, moderation, csv export, cron, scheduled cleanup, automation
+Tags: comments, bulk delete, spam, moderation, export
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A comprehensive WordPress plugin for bulk comment management with manual deletion, CSV export, comment disabling, and automated scheduled cleanup using cron jobs.
+Powerful WordPress plugin for manual and automated spam removal, comment cleanup, and global comment disabling.
 
 == Description ==
-
-Bulk Comment Remove Free is a comprehensive WordPress plugin that provides both manual and automated comment management solutions. Whether you're dealing with spam comments, want to disable comments entirely, or need automated cleanup schedules, this plugin provides all the tools you need.
 
 **🚀 Manual Comment Management:**
 
